@@ -1,0 +1,43 @@
+#!/usr/bin/env python3
+
+# GC Content Calculator for FASTA files
+# Author: Shailesh Kumar
+# Date: YYYY-MM-DD
+
+def calculate_gc_content(sequence):
+    """Calculate GC content percentage of a DNA sequence."""
+    g = sequence.upper().count("G")
+    c = sequence.upper().count("C")
+    gc_content = ((g + c) / len(sequence)) * 100 if len(sequence) > 0 else 0
+    return round(gc_content, 2)
+
+def read_fasta(file_path):
+    """Read sequences from a FASTA file and return a dictionary."""
+    sequences = {}
+    with open(file_path, 'r') as f:
+        seq_id = None
+        seq_data = []
+        for line in f:
+            line = line.strip()
+            if line.startswith(">"):
+                if seq_id:
+                    sequences[seq_id] = "".join(seq_data)
+                seq_id = line[1:]  # remove ">"
+                seq_data = []
+            else:
+                seq_data.append(line)
+        if seq_id:
+            sequences[seq_id] = "".join(seq_data)
+    return sequences
+
+def main():
+    fasta_file = "sequence.fasta"  # Change if needed
+    sequences = read_fasta(fasta_file)
+    
+    print("Sequence_ID\tGC_Content(%)")
+    for seq_id, seq in sequences.items():
+        gc = calculate_gc_content(seq)
+        print(f"{seq_id}\t{gc}")
+
+if __name__ == "__main__":
+    main()
